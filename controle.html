@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle - WebFluxo</title>
+    <link rel="icon" type="image/png" href="https://i.postimg.cc/66jfVZJh/Webfluxo.png">
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #0F172A;
+            color: #fff;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .controle {
+            background: #1E293B;
+            border: 2px solid #38BDF8;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .controle-header {
+            background: #0F172A;
+            padding: 20px;
+            border-radius: 13px 13px 0 0;
+            text-align: center;
+        }
+
+        .controle h1 {
+            color: #38BDF8;
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .controle h2 {
+            color: #94A3B8;
+            font-size: 1rem;
+            font-weight: normal;
+        }
+
+        .controle-body {
+            padding: 30px 20px;
+        }
+
+        .controle label {
+            color: #94A3B8;
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .controle input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            background: #0F172A;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+
+        .controle input:focus {
+            outline: none;
+            border-color: #38BDF8;
+        }
+
+        .btn-grupo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-chamar {
+            background: #38BDF8;
+            color: #0F172A;
+            grid-column: span 2;
+            font-size: 1.3rem;
+        }
+
+        .btn-proximo {
+            background: #22C55E;
+            color: #fff;
+        }
+
+        .btn-repetir {
+            background: #F59E0B;
+            color: #0F172A;
+        }
+
+        .btn-reset {
+            background: #EF4444;
+            color: #fff;
+            grid-column: span 2;
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: #0F172A;
+            border-radius: 8px;
+            color: #94A3B8;
+        }
+
+        .status strong {
+            color: #38BDF8;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="controle">
+        <div class="controle-header">
+            <h1>CONTROLE</h1>
+            <h2>WebFluxo Painel</h2>
+        </div>
+        
+        <div class="controle-body">
+            <label>Próxima Senha:</label>
+            <input type="text" id="inputSenha" placeholder="001" maxlength="4">
+            
+            <label>Número da Mesa:</label>
+            <input type="text" id="inputMesa" placeholder="Ex: 5" maxlength="20">
+            
+            <div class="btn-grupo">
+                <button class="btn btn-chamar" onclick="chamarSenha()">📢 CHAMAR</button>
+                <button class="btn btn-proximo" onclick="proximaSenha()">⏭ PRÓXIMO</button>
+                <button class="btn btn-repetir" onclick="repetirChamada()">🔁 REPETIR</button>
+                <button class="btn btn-reset" onclick="resetar()">🗑️ RESETAR</button>
+            </div>
+
+            <div class="status">
+                Última chamada: <strong id="ultimaChamada">---</strong>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let senhaAtual = 0;
+        let ultimaSenha = '---';
+        let ultimaMesa = '---';
+
+        window.onload = function() {
+            const senhaSalva = localStorage.getItem('ultimaSenhaWebfluxo');
+            if (senhaSalva) senhaAtual = parseInt(senhaSalva);
+            
+            const dados = localStorage.getItem('chamadaWebfluxo');
+            if (dados) {
+                const info = JSON.parse(dados);
+                ultimaSenha = info.senha;
+                ultimaMesa = info.mesa;
+                document.getElementById('ultimaChamada').textContent = `${info.senha} - Mesa ${info.mesa}`;
+            }
+        }
+
+        function formatarSenha(num) {
+            return String(num).padStart(3, '0');
+        }
+
+        function enviarParaTV(dados) {
+            localStorage.setItem('chamadaWebfluxo', JSON.stringify(dados));
+        }
+
+        function chamarSenha() {
+            let senha = document.getElementById('inputSenha').value.trim();
+            const mesa = document.getElementById('inputMesa').value.trim();
+            
+            if (!senha) {
+                alert('Digite a senha/número');
+                return;
+            }
+
+            if (/^\d+$/.test(senha)) {
+                senha = formatarSenha(parseInt(senha));
+                senhaAtual = parseInt(senha);
+                localStorage.setItem('ultimaSenhaWebfluxo', senhaAtual);
+            }
+
+            const dadosChamada = {
+                senha: senha,
+                mesa: mesa || '---',
+                senhaAnterior: ultimaSenha,
+                mesaAnterior: ultimaMesa,
+                timestamp: Date.now()
+            };
+
+            enviarParaTV(dadosChamada);
+            
+            ultimaSenha = senha;
+            ultimaMesa = mesa || '---';
+            document.getElementById('ultimaChamada').textContent = `${senha} - Mesa ${mesa || '---'}`;
+
+            document.getElementById('inputSenha').value = '';
+            document.getElementById('inputMesa').value = '';
+            document.getElementById('inputSenha').focus();
+        }
+
+        function proximaSenha() {
+            senhaAtual++;
+            document.getElementById('inputSenha').value = formatarSenha(senhaAtual);
+            document.getElementById('inputMesa').focus();
+        }
+
+        function repetirChamada() {
+            if (ultimaSenha === '---') return;
+            
+            const dadosChamada = {
+                senha: ultimaSenha,
+                mesa: ultimaMesa,
+                senhaAnterior: ultimaSenha,
+                mesaAnterior: ultimaMesa,
+                repetir: true,
+                timestamp: Date.now()
+            };
+
+            enviarParaTV(dadosChamada);
+        }
+
+        function resetar() {
+            if (confirm('Resetar todas as chamadas? Isso vai zerar a sequência.')) {
+                senhaAtual = 0;
+                ultimaSenha = '---';
+                ultimaMesa = '---';
+                localStorage.setItem('ultimaSenhaWebfluxo', 0);
+                localStorage.removeItem('chamadaWebfluxo');
+                document.getElementById('inputSenha').value = '';
+                document.getElementById('ultimaChamada').textContent = '---';
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') chamarSenha();
+            if (e.key === '+') proximaSenha();
+            if (e.key === 'r') repetirChamada();
+        });
+    </script>
+</body>
+</html>

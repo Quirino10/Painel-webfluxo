@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebFluxo - Painel de Chamadas</title>
+    <link rel="icon" type="image/png" href="https://i.postimg.cc/66jfVZJh/Webfluxo.png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Arial Black', Arial, sans-serif; 
+            background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+            color: #fff; 
+            text-align: center; 
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .logo {
+            width: 120px;
+            margin-bottom: 20px;
+        }
+        h1 { 
+            font-size: 3rem; 
+            margin-bottom: 10px; 
+            color: #38BDF8;
+            text-transform: uppercase;
+        }
+        p {
+            color: #94A3B8;
+            margin-bottom: 40px;
+            font-size: 1.2rem;
+        }
+        .botoes {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+            max-width: 400px;
+        }
+        a { 
+            display: block; 
+            background: #1E293B;
+            border: 3px solid #38BDF8; 
+            color: #F1F5F9; 
+            padding: 25px; 
+            text-decoration: none; 
+            border-radius: 15px; 
+            font-weight: bold; 
+            font-size: 1.3rem;
+            transition: all 0.2s;
+        }
+        a:hover { 
+            background: #38BDF8; 
+            color: #0F172A;
+            transform: scale(1.05);
+        }
+        .footer {
+            margin-top: 50px;
+            color: #64748B;
+            font-size: 0.9rem;
+        }
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            a { font-size: 1.1rem; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <img src="https://i.postimg.cc/66jfVZJh/Webfluxo.png" alt="WebFluxo" class="logo">
+    <h1>WebFluxo</h1>
+    <p>Sistema de Painel de Chamadas</p>
+    
+    <div class="botoes">
+        <a href="painel-tv.html">📺 ABRIR PAINEL DA TV</a>
+        <a href="controle.html">🎮 ABRIR CONTROLE</a>
+    </div>
+
+    <div class="footer">
+        Abra o Controle no PC/Celular e o Painel na TV
+    </div>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Chamadas - TV</title>
+    <link rel="icon" type="image/png" href="https://i.postimg.cc/66jfVZJh/Webfluxo.png">
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Arial Black', Arial, sans-serif;
+            background: #0F172A;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        .tela-exibicao {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+        }
+
+        .header-painel {
+            background: #38BDF8;
+            color: #0F172A;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .header-painel h1 {
+            font-size: 3rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .btn-ativar-som {
+            position: absolute;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            background: #0F172A;
+            color: #38BDF8;
+            border: 2px solid #0F172A;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn-ativar-som.oculto {
+            display: none;
+        }
+
+        .conteudo-painel {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 40px;
+            align-items: center;
+        }
+
+        .box-chamada {
+            background: #1E293B;
+            border: 4px solid #334155;
+            border-radius: 30px;
+            padding: 40px 20px;
+            text-align: center;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .box-chamada.atual {
+            border-color: #38BDF8;
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.5);
+            animation: piscar 1s ease-in-out 3;
+        }
+
+        @keyframes piscar {
+            0%, 100% { background: #1E293B; }
+            50% { background: #38BDF8; color: #0F172A; }
+        }
+
+        .label {
+            font-size: 2.5rem;
+            color: #94A3B8;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .box-chamada.atual .label {
+            color: #38BDF8;
+        }
+
+        .numero {
+            font-size: 14rem;
+            font-weight: 900;
+            line-height: 1;
+            color: #F1F5F9;
+        }
+
+        .box-chamada.atual .numero {
+            color: #38BDF8;
+            font-size: 16rem;
+        }
+
+        .label-mesa {
+            font-size: 2rem;
+            color: #64748B;
+            margin-top: 25px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .box-chamada.atual .label-mesa {
+            color: #94A3B8;
+        }
+
+        .mesa {
+            font-size: 4rem;
+            color: #94A3B8;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .box-chamada.atual .mesa {
+            color: #F1F5F9;
+        }
+
+        .footer-painel {
+            background: #1E293B;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+            color: #64748B;
+            border-top: 1px solid #334155;
+        }
+
+        @media (max-width: 1024px) {
+            .conteudo-painel { 
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+            .numero { font-size: 9rem; }
+            .box-chamada.atual .numero { font-size: 11rem; }
+            .label-mesa { font-size: 1.5rem; }
+            .mesa { font-size: 3rem; }
+            .label { font-size: 2rem; }
+            .header-painel h1 { font-size: 2rem; }
+            .btn-ativar-som { font-size: 0.8rem; padding: 8px 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="tela-exibicao">
+        <div class="header-painel">
+            <h1 id="nomeEstabelecimento">WebFluxo - Painel de Chamadas</h1>
+            <button class="btn-ativar-som" id="btnAtivarSom" onclick="ativarSom()">🔊 ATIVAR SOM</button>
+        </div>
+
+        <div class="conteudo-painel">
+            <div class="box-chamada atual">
+                <div class="label">Chamando</div>
+                <div class="numero" id="senhaAtual">---</div>
+                <div class="label-mesa">MESA</div>
+                <div class="mesa" id="mesaAtual">---</div>
+            </div>
+
+            <div class="box-chamada">
+                <div class="label">Última Chamada</div>
+                <div class="numero" id="senhaAnterior">---</div>
+                <div class="label-mesa">MESA</div>
+                <div class="mesa" id="mesaAnterior">---</div>
+            </div>
+        </div>
+
+        <div class="footer-painel" id="dataHora"></div>
+    </div>
+
+    <script>
+        const audioChamada = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE');
+        let somAtivado = false;
+
+        function ativarSom() {
+            audioChamada.play().then(() => {
+                audioChamada.pause();
+                audioChamada.currentTime = 0;
+                somAtivado = true;
+                document.getElementById('btnAtivarSom').classList.add('oculto');
+            }).catch(e => console.log('Erro ao ativar som:', e));
+        }
+
+        function atualizarHora() {
+            const agora = new Date();
+            const data = agora.toLocaleDateString('pt-BR', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            const hora = agora.toLocaleTimeString('pt-BR');
+            document.getElementById('dataHora').textContent = `${data} - ${hora}`;
+        }
+
+        setInterval(atualizarHora, 1000);
+        atualizarHora();
+
+        function atualizarPainel(dados) {
+            if (dados.senhaAnterior) {
+                document.getElementById('senhaAnterior').textContent = dados.senhaAnterior;
+                document.getElementById('mesaAnterior').textContent = dados.mesaAnterior || '---';
+            }
+
+            document.getElementById('senhaAtual').textContent = dados.senha;
+            document.getElementById('mesaAtual').textContent = dados.mesa || '---';
+            
+            const boxAtual = document.querySelector('.box-chamada.atual');
+            boxAtual.classList.remove('atual');
+            void boxAtual.offsetWidth;
+            boxAtual.classList.add('atual');
+            
+            if (somAtivado) {
+                audioChamada.play().catch(e => console.log('Erro áudio:', e));
+            }
+            
+            if ('speechSynthesis' in window) {
+                speechSynthesis.cancel();
+                const textoFala = dados.mesa && dados.mesa !== '---' ? `Senha ${dados.senha}, Mesa ${dados.mesa}` : `Senha ${dados.senha}`;
+                const falar = new SpeechSynthesisUtterance(textoFala);
+                falar.lang = 'pt-BR';
+                falar.rate = 0.9;
+                speechSynthesis.speak(falar);
+            }
+        }
+
+        // BroadcastChannel funciona melhor entre abas
+        const canal = new BroadcastChannel('webfluxo_painel');
+        canal.onmessage = (e) => {
+            if (e.data.tipo === 'chamada') {
+                atualizarPainel(e.data.dados);
+            }
+        };
+
+        // Fallback pro localStorage
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'chamadaWebfluxo' && e.newValue) {
+                const dados = JSON.parse(e.newValue);
+                atualizarPainel(dados);
+            }
+        });
+
+        const ultimaChamada = localStorage.getItem('chamadaWebfluxo');
+        if (ultimaChamada) {
+            const dados = JSON.parse(ultimaChamada);
+            document.getElementById('senhaAtual').textContent = dados.senha;
+            document.getElementById('mesaAtual').textContent = dados.mesa || '---';
+            if (dados.senhaAnterior) {
+                document.getElementById('senhaAnterior').textContent = dados.senhaAnterior;
+                document.getElementById('mesaAnterior').textContent = dados.mesaAnterior || '---';
+            }
+        }
+
+        // TROCAR NOME DO ESTABELECIMENTO AQUI:
+        // document.getElementById('nomeEstabelecimento').textContent = 'SUA CLÍNICA AQUI';
+    </script>
+</body>
+</html>
